@@ -30,3 +30,7 @@ healthcare_dataset_migrated.json
 validate_dataset.py
 inspect_data_quality.py
 
+
+# Local generated files
+healthcare_dataset_normalized.json
+oldmain.py
