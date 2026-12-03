@@ -1,20 +1,24 @@
-import pytest
-import main
 import json
 
+import pytest
 from fastapi.testclient import TestClient
+
+import main
+import services.patient_service as patient_service
 
 
 @pytest.fixture
 def test_data_file(tmp_path, monkeypatch):
     test_file = tmp_path / "test_patients.json"
-
     test_file.write_text("[]")
 
-    monkeypatch.setattr(main, "DATA_FILE", str(test_file))
+    monkeypatch.setattr(
+        patient_service,
+        "DATA_FILE",
+        str(test_file)
+    )
 
     return test_file
-
 
 @pytest.fixture
 def client(test_data_file):
@@ -46,9 +50,8 @@ def test_save_and_load_data(test_data_file):
         }
     ]
 
-    main.save_data(sample_data)
-
-    assert main.load_data() == sample_data
+    patient_service.save_data(sample_data)
+    assert patient_service.load_data() == sample_data
     assert json.loads(test_data_file.read_text()) == sample_data
     
     

@@ -1,53 +1,17 @@
 
 from fastapi import FastAPI, Path, HTTPException, Query
-from uuid import UUID, uuid4
-import json
 from models.patient import Patient, PatientUpdate
+from uuid import UUID
+from services.patient_service import (
+    load_data,
+    save_data
+)
 
 app = FastAPI(
     title="Patient Management API",
     description="An API to manage patient records",
     version="1.0.0"
 )
-
-
-# --------------------------------------------------
-# 3. DATA HANDLING FUNCTIONS
-# --------------------------------------------------
-
-DATA_FILE = "healthcare_dataset_migrated.json"
-
-
-def load_data():
-    with open(DATA_FILE, "r") as f:
-        return json.load(f)
-
-
-def save_data(data):
-    with open(DATA_FILE, "w") as f:
-        json.dump(data, f, indent=4)
-
-
-def normalize_gender(data):
-    """Normalize gender values without changing other patient data."""
-    for patient in data:
-        gender = patient.get("gender")
-
-        if isinstance(gender, str):
-            patient["gender"] = gender.lower()
-
-    return data
-
-
-def add_patient_ids():
-    data = load_data()
-
-    for patient in data:
-        if "patient_id" not in patient:
-            patient["patient_id"] = str(uuid4())
-
-    save_data(data)
-
 
 # --------------------------------------------------
 # 4. HOME AND INFORMATION ENDPOINTS
