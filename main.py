@@ -6,6 +6,12 @@ from services.patient_service import (
     load_data,
     save_data
 )
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from sqlalchemy import text
+from database.dependencies import get_db
+from models.patient_db import Patient as PatientDB
+from models.patient import Patient
 
 app = FastAPI(
     title="Patient Management API",
@@ -251,3 +257,45 @@ def get_patient_by_condition(
         )
 
     return filtered_patients
+
+#Database connected successfully
+
+@app.get("/db-check")
+def db_check(db: Session = Depends(get_db)):
+    result =  db.execute(text("SELECT 1"))
+    
+    return {
+        "message": "Database session connected successfully",
+            "result": result.scalar()
+            }
+
+@app.get("/db/patients")
+def get_patients(db: Session = Depends(get_db)):
+    patients = db.query(PatientDB).all()
+    
+    return patients
+
+@app.post("/db/patients", status_code=201)
+def create_db_patient(
+    patient: Patient,
+    db: Session = Depends(get_db)
+):
+    patient_data = patient.model_dump(
+        exclude={
+            "hospital_stay_days",
+            "billing_category",
+            "billing_quality_flag"
+        }
+    )
+
+    db_patient = PatientDB(**patient_data)
+
+    db.add(db_patient)
+    db.commit()
+    db.refresh(db_patient)
+
+    return {
+        "message": "Patient created successfully",
+        "id": db_patient.id,
+        "patient_id": str(db_patient.patient_id)
+    }
