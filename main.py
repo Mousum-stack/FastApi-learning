@@ -289,10 +289,15 @@ def create_db_patient(
     )
 
     db_patient = PatientDB(**patient_data)
+   
+    try:
+        db.add(db_patient)
+        db.commit()
+        db.refresh(db_patient)
+    except Exception:
+        db.rollback()
+        raise
 
-    db.add(db_patient)
-    db.commit()
-    db.refresh(db_patient)
 
     return {
         "message": "Patient created successfully",
